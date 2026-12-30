@@ -10,7 +10,7 @@
   "deck.closed": "OpenDeck is closed",
   "deck.device": "Stream Deck",
   "monitor.label": "Live tiles",
-  "monitor.description": "Keep sessions, recent windows and mute symbols up to date",
+  "monitor.description": "Keep recent windows, mute symbols and add-ons up to date",
   "hold.label": "Long press after %1 seconds",
   "sort.urgent": "Urgent",
   "sort.name": "A – Z",

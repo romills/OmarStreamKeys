@@ -5,7 +5,7 @@
   "version": "0.2.0",
   "author": "romills",
   "license": "MIT",
-  "description": "Live Stream Deck pages for Omarchy through OpenDeck. Herdr agent sessions, windows and sound are included, and any app can get live keys from a text file and a script. Tap and long-press actions, and a config page.",
+  "description": "Live Stream Deck pages for Omarchy through OpenDeck: apps, windows, sound and brightness, with tap and long-press actions and a config page. Add live keys for any app with a text file and a script. Optional add-on for Herdr agent sessions.",
   "kinds": [
     "service",
     "panel"

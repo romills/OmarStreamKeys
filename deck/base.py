@@ -129,8 +129,15 @@ def opendeck_pid() -> int:
 
 def send(message: dict) -> None:
     """A message starts OpenDeck when it is closed, so callers check running() first."""
-    subprocess.run([shutil.which("opendeck") or "opendeck", "--process-message", json.dumps(message)],
-                   check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    quiet = {"check": False, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+    words = ["opendeck", "--process-message", json.dumps(message)]
+    # What a second OpenDeck does with these words, without the second and a half it takes to start one.
+    if shutil.which("busctl") and subprocess.run(
+            ["busctl", "--user", "--auto-start=no", "--timeout=5", "call", "me.amankhanna.opendeck.SingleInstance",
+             "/me/amankhanna/opendeck/SingleInstance", "org.SingleInstance.DBus", "ExecuteCallback", "ass", "--",
+             str(len(words)), *words, "/"], **quiet).returncode == 0:
+        return
+    subprocess.run([shutil.which("opendeck") or "opendeck", *words[1:]], **quiet)
 
 
 def show_profile(name: str) -> None:

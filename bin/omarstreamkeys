@@ -7,4 +7,5 @@ export PATH="$PATH:$HOME/.local/state/omarchy/agent-accounts/bin:$HOME/.local/bi
 # Bytecode goes to the cache: writing inside the plugin folder would reload the plugin.
 export PYTHONPYCACHEPREFIX="${XDG_CACHE_HOME:-$HOME/.cache}/omarstreamkeys/python"
 export PYTHONPATH="$root"
-exec "$python" -m deck "$@"
+# -P: never pick up a "deck" folder from wherever this is started.
+exec "$python" -P -m deck "$@"

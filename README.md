@@ -106,7 +106,14 @@ python3 -m unittest discover tests
 `apps/` has the shipped pages, `keys.toml` the shared keys, and `deck/` the program that draws them.
 Key labels are in English for now; the config page's text is in `i18n/`.
 
+## Credits
+
+OmarStreamKeys stands on [OpenDeck](https://github.com/nekename/OpenDeck) by nekename, [Omarchy](https://github.com/omacom/omarchy),
+[Herdr](https://github.com/herdrdev/herdr) and [Material Design Icons](https://github.com/Templarian/MaterialDesign) by Pictogrammers.
+It began on top of [opendeck-mcp](https://github.com/kastro5/opendeck-mcp) by kastro5. Everyone it owes something to
+is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 ## License
 
-[MIT](LICENSE). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the icons.
+[MIT](LICENSE). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the icons and credits.
 OmarStreamKeys is not affiliated with Elgato, OpenDeck, Herdr or the makers of the apps it opens.

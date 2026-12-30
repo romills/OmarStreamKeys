@@ -129,6 +129,17 @@ class Pages(Case):
         self.assertTrue(panel.state()["changed"])
 
 
+class Messages(unittest.TestCase):
+    def test_sent_directly_and_the_slow_way_only_when_that_fails(self):
+        for code, calls in ((0, 1), (1, 2)):
+            with mock.patch("deck.base.subprocess.run") as run, mock.patch("deck.base.shutil.which", lambda name: name):
+                run.return_value.returncode = code
+                base.send({"event": "x"})
+            self.assertEqual(run.call_count, calls)
+            direct = run.call_args_list[0][0][0]
+            self.assertLess(direct.index("--"), direct.index("--process-message"))  # or busctl takes it for its own
+
+
 class Files(Case):
     def test_mistakes_are_named_and_stop_set_up(self):
         for old, new, words in (

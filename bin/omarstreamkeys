@@ -1,0 +1,10 @@
+#!/bin/bash
+# Runs the deck program. Uses the system Python, or a private environment when one exists.
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd) || exit 1
+python="${XDG_DATA_HOME:-$HOME/.local/share}/omarstreamkeys/venv/bin/python"
+[[ -x $python ]] || python=/usr/bin/python3
+export PATH="$PATH:$HOME/.local/state/omarchy/agent-accounts/bin:$HOME/.local/bin"
+# Bytecode goes to the cache: writing inside the plugin folder would reload the plugin.
+export PYTHONPYCACHEPREFIX="${XDG_CACHE_HOME:-$HOME/.cache}/omarstreamkeys/python"
+export PYTHONPATH="$root"
+exec "$python" -m deck "$@"

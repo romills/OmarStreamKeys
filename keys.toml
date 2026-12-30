@@ -1,0 +1,173 @@
+# Keys any page can use. The ones without "hidden" are offered for the Home page.
+#
+# Add your own, or change one of these, in ~/.config/omarstreamkeys/keys.toml:
+#
+#   [Notes]
+#   label = "Notes"
+#   icon = "folder"
+#   colour = "#7010E8"
+#   tap = "xdg-open ~/Notes"
+#
+# Every field is described in docs/APPS.md.
+
+[Terminal]
+label = "Terminal"
+icon = "console-line"
+ink = "#7DE08A"
+tap = "omarchy-launch-terminal"
+
+[Files]
+label = "Files"
+icon = "folder"
+ink = "#3FA2FF"
+tap = "omarchy-launch-files"
+
+[Browser]
+label = "Browser"
+icon = "web"
+ink = "#FF9A48"
+tap = "omarchy-launch-browser"
+
+[Capture]
+label = "Capture"
+icon = "camera"
+colour = "tool"
+tap = "omarchy-capture-screenshot"
+
+[Lock]
+label = "Lock"
+icon = "lock"
+colour = "tool"
+tap = "omarchy-system-lock"
+
+[Configure]
+label = "Configure"
+icon = "tune"
+colour = "nav"
+tap = "omarchy-shell shell toggle io.github.romills.omarstreamkeys '{}'"
+
+[VolumeUp]
+label = "Vol +"
+icon = "volume-high"
+colour = "audio"
+tap = "omarchy-audio-output-volume raise"
+
+[VolumeDown]
+label = "Vol −"
+icon = "volume-medium"
+colour = "audio"
+tap = "omarchy-audio-output-volume lower"
+
+[Mute]
+label = "Mute"
+icon = "volume-high"
+colour = "action"
+mute = "speaker"        # turns red while the speaker is muted
+tap = "omarchy-audio-output-volume mute-toggle"
+
+[Mic]
+label = "Mic"
+icon = "microphone"
+colour = "action"
+mute = "microphone"
+tap = "omarchy-audio-input-mute"
+
+[Previous]
+label = "Previous"
+icon = "skip-previous"
+colour = "media"
+tap = "omarchy-shell media previous"
+
+[Play]
+label = "Play"
+icon = "play-pause"
+colour = "media"
+tap = "omarchy-shell media playPause"
+
+[Next]
+label = "Next"
+icon = "skip-next"
+colour = "media"
+tap = "omarchy-shell media next"
+
+[ScreenUp]
+label = "Screen +"
+icon = "brightness-7"
+colour = "light"
+tap = "omarchy-brightness-display +5%"
+
+[ScreenDown]
+label = "Screen −"
+icon = "brightness-5"
+colour = "light"
+tap = "omarchy-brightness-display 5%-"
+
+[DeckUp]
+label = "Deck +"
+icon = "keypad-bright"
+colour = "light"
+tap = "@deck-brightness 10"
+
+[DeckDown]
+label = "Deck −"
+icon = "keypad-dim"
+colour = "light"
+tap = "@deck-brightness -10"
+
+# -- for pages ---------------------------------------------------------------------
+
+[Back]
+hidden = true
+label = "Back"
+icon = "arrow-left"
+
+[PageUp]
+hidden = true
+label = "Page up"
+icon = "chevron-up"
+colour = "action"
+tap = "@turn -1"
+hold = "@turn -999"
+
+[PageDown]
+hidden = true
+label = "Page down"
+icon = "chevron-down"
+colour = "action"
+tap = "@turn 1"
+hold = "@turn 999"
+
+[SortUrgent]
+hidden = true
+label = "Urgent"
+icon = "alert-circle"
+colour = "action"
+tap = "@sort urgent"
+
+[SortName]
+hidden = true
+label = "A – Z"
+icon = "sort-alphabetical-ascending"
+colour = "action"
+tap = "@sort name"
+
+[SortGroup]
+hidden = true
+label = "Group"
+icon = "view-grid"
+colour = "action"
+tap = "@sort group"
+
+[SortApp]
+hidden = true
+label = "As in app"
+icon = "format-list-numbered"
+colour = "action"
+tap = "@sort app"
+
+[UnpinAll]
+hidden = true
+label = "Unpin all"
+icon = "pin-off"
+colour = "action"
+tap = "@unpin-all"

@@ -1,0 +1,226 @@
+# Herdr: one live key per session, and pages to start and arrange them.
+#
+# To change it, choose Customise on the config page. That copies this folder to
+# ~/.config/omarstreamkeys/apps/herdr, and your copy is used from then on.
+#
+# In commands, $APP is this folder and $OSK is the omarstreamkeys program.
+# "@..." runs something built in. docs/APPS.md describes everything.
+
+name = "Herdr"
+needs = "herdr-app"              # left out when this program is not installed
+live = "$APP/herdr watch"        # prints the sessions as JSON, one line per change
+
+[home]                           # the key offered for the Home page
+label = "Herdr"
+icon = "app:herdr-app"
+page = "Sessions"
+tap = "$APP/herdr show"          # runs as well as opening the page
+hold = "$APP/herdr waiting"
+
+[items]                          # the @item keys
+tap = "$APP/herdr go {id}"
+hold = "@pin"
+sorts = ["urgent", "name", "group", "app"]
+
+# What each status Herdr reports looks like. Lower ranks come first when sorting by urgency.
+# look: asking, done, working or idle. Add colour = "#rrggbb" to use your own.
+[status]
+blocked = { look = "asking", rank = 0 }
+done = { look = "done", rank = 1 }
+working = { look = "working", rank = 2 }
+idle = { look = "idle", rank = 3 }
+
+# -- pages: three rows of five ---------------------------------------------------------
+#   Name       a key from [keys] below, or from keys.toml
+#   >Page      opens a page            =Page   the page you are on
+#   <Page|Key  goes back up, drawn like Key
+#   @item      a session               @pick   the next installed one from "pick"
+#   .          empty
+
+[pages.Sessions]
+layout = [
+  "<Home|Herdr  =Sessions  >New   >Panes  Waiting",
+  "PageUp       @item      @item  @item   @item",
+  "PageDown     @item      @item  @item   @item",
+]
+
+[pages.Sort]
+layout = [
+  "<Home|Herdr    <Sessions  >New       >Panes   Waiting",
+  "SortUrgent     SortName   SortGroup  SortApp  .",
+  "<Sessions|Back .          .          .        UnpinAll",
+]
+
+[pages.New]
+pick = ["NewClaude", "NewGrok", "NewCursor", "NewCodex", "NewOpenCode", "NewCopilot"]
+layout = [
+  "<Home|Herdr  >Sessions  =New   >Panes  Waiting",
+  "@pick        @pick      @pick  @pick   @pick",
+  "<Home|Back   .          .      NewShell NewSpace",
+]
+
+[pages.Panes]
+layout = [
+  "<Home|Herdr  >Sessions      >New           =Panes  Waiting",
+  "SplitRight   SplitDown      Zoom           Search  Palette",
+  "<Home|Back   PreviousAgent  NextAgent      NextTab CloseTab",
+]
+
+# -- keys ------------------------------------------------------------------------------
+
+[keys.Herdr]
+label = "Herdr"
+icon = "app:herdr-app"
+
+[keys.Sessions]
+label = "Sessions"
+icon = "sessions-list"
+ink = "#7DB4FF"
+hold_here = "@page Sort"         # held while you are on that page
+
+[keys.New]
+label = "New"
+icon = "plus-circle"
+ink = "#3DDC6E"
+
+[keys.Panes]
+label = "Panes"
+icon = "view-split-vertical"
+ink = "#C79BFF"
+
+[keys.Waiting]
+label = "Waiting"
+icon = "needs-reply"
+colour = "light"
+count = "waiting"                # shows the number the script reports under this name
+tap = "$APP/herdr waiting"
+
+[keys.SortGroup]
+label = "Computer"
+icon = "monitor-multiple"
+colour = "action"
+tap = "@sort group"
+
+[keys.NewClaude]
+needs = "claude"
+label = "+ Claude"
+icon = "agent:claude"
+ink = "#FFFFFF"
+colour = "new"
+tap = "$APP/herdr new claude tab"
+hold = "$APP/herdr new claude space"
+
+[keys.NewGrok]
+needs = "grok"
+label = "+ Grok"
+icon = "agent:grok"
+colour = "new"
+tap = "$APP/herdr new grok tab"
+hold = "$APP/herdr new grok space"
+
+[keys.NewCursor]
+needs = "cursor-agent"
+label = "+ Cursor"
+icon = "agent:cursor-agent"
+colour = "new"
+tap = "$APP/herdr new cursor-agent tab"
+hold = "$APP/herdr new cursor-agent space"
+
+[keys.NewCodex]
+needs = "codex"
+label = "+ Codex"
+icon = "agent:codex"
+colour = "new"
+tap = "$APP/herdr new codex tab"
+hold = "$APP/herdr new codex space"
+
+[keys.NewOpenCode]
+needs = "opencode"
+label = "+ OpenCode"
+icon = "agent:opencode"
+colour = "new"
+tap = "$APP/herdr new opencode tab"
+hold = "$APP/herdr new opencode space"
+
+[keys.NewCopilot]
+needs = "copilot"
+label = "+ Copilot"
+icon = "agent:copilot"
+colour = "new"
+tap = "$APP/herdr new copilot tab"
+hold = "$APP/herdr new copilot space"
+
+[keys.NewShell]
+label = "+ Shell"
+icon = "console-line"
+colour = "new"
+tap = "$APP/herdr do tab.new"
+hold = "$APP/herdr do space.new"
+
+[keys.NewSpace]
+label = "+ Space"
+icon = "window-new"
+colour = "new"
+tap = "$APP/herdr do space.new"
+
+[keys.SplitRight]
+label = "Split right"
+icon = "split-right"
+colour = "action"
+tap = "$APP/herdr do pane.split direction=right"
+
+[keys.SplitDown]
+label = "Split down"
+icon = "split-down"
+colour = "action"
+tap = "$APP/herdr do pane.split direction=down"
+
+[keys.Zoom]
+label = "Zoom"
+icon = "zoom-pane"
+colour = "action"
+tap = "$APP/herdr do pane.zoom"
+
+[keys.Search]
+label = "Search"
+icon = "text-search"
+colour = "action"
+tap = "$APP/herdr do terminal.search"
+
+[keys.Palette]
+label = "Palette"
+icon = "command-palette"
+colour = "action"
+tap = "$APP/herdr do app.palette"
+
+[keys.PreviousAgent]
+label = "Prev agent"
+icon = "chevron-left"
+colour = "action"
+tap = "$APP/herdr do agent.prev"
+
+[keys.NextAgent]
+label = "Next agent"
+icon = "chevron-right"
+colour = "action"
+tap = "$APP/herdr do agent.next"
+
+[keys.NextTab]
+label = "Next tab"
+icon = "chevron-double-right"
+colour = "action"
+tap = "$APP/herdr do tab.next"
+hold = "$APP/herdr do tab.prev"
+
+# Closing takes a long hold and turns red first. "arm" runs when the key goes down: what it
+# prints becomes {armed}, and if it fails the hold is called off. So only the tab that was on
+# screen when you started holding can be closed.
+[keys.CloseTab]
+label = "Close tab"
+icon = "close-box"
+colour = "danger"
+tap = "$OSK notify 'Hold this key to close the tab on screen.'"
+arm = "$APP/herdr armed"
+hold = "$APP/herdr close {armed}"
+hold_after = 1.5
+warn = "Keep holding"

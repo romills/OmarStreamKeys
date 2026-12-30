@@ -1,0 +1,31 @@
+# Windows: your most recent apps, and controls for the window in front.
+name = "Windows"
+live = "$OSK windows 4"
+
+[home]
+label = "Windows"
+icon = "view-dashboard"
+ink = "#2BE0CF"
+page = "Windows"
+
+[items]
+tap = "$OSK focus {id}"
+
+[pages.Windows]
+layout = [
+  "@item       <Home|Windows  @item  @item     @item",
+  "Tile        Float     Full   Minimize  Opacity",
+  "<Home|Back  Square    Gaps   SaveSize  LoadSize",
+]
+
+[keys]
+Windows = { label = "Windows", icon = "view-dashboard" }
+Tile = { label = "Tile", icon = "view-grid", colour = "window", tap = "omarchy-hyprland-window-tile" }
+Float = { label = "Float", icon = "picture-in-picture-bottom-right", colour = "window", tap = "omarchy-hyprland-window-pop" }
+Full = { label = "Full", icon = "fullscreen", colour = "window", tap = "omarchy-hyprland-window-tiled-fullscreen-toggle" }
+Minimize = { label = "Minimize", icon = "window-minimize", colour = "window", tap = "omarchy-hyprland-window-minimize" }
+Opacity = { label = "Opacity", icon = "circle-opacity", colour = "window", tap = "omarchy-hyprland-window-transparency-toggle" }
+Square = { label = "Square", icon = "crop-square", colour = "window", tap = "omarchy-hyprland-window-single-square-aspect-toggle" }
+Gaps = { label = "Gaps", icon = "gaps", colour = "window", tap = "omarchy-hyprland-window-gaps-toggle" }
+SaveSize = { label = "Save size", icon = "content-save", colour = "window", tap = "omarchy-hyprland-window-width save" }
+LoadSize = { label = "Load size", icon = "backup-restore", colour = "window", tap = "omarchy-hyprland-window-width restore" }

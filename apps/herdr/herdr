@@ -1,0 +1,199 @@
+#!/usr/bin/python3
+"""Herdr for OmarStreamKeys. app.toml says which key runs what.
+
+  herdr watch                   print the sessions, one JSON line per change
+  herdr go <space>              go to a session; again for its next tab
+  herdr waiting                 go to the agent that needs you most
+  herdr new <program> tab|space start a program in the folder in use
+  herdr do <command> [a=b ...]  any command from `herdr-app commands`
+  herdr armed / close <tab>     the two halves of the Close tab key
+  herdr show                    bring Herdr to the front
+"""
+
+import json
+import os
+import select
+import subprocess
+import sys
+import time
+
+OSK = os.environ.get("OSK", "omarstreamkeys")
+URGENCY = {"blocked": 0, "done": 1, "working": 2, "idle": 3}
+# What Herdr calls a program -> the icon to use.
+ICONS = {"claude-code": "agent:claude", "claude": "agent:claude", "codex": "agent:codex", "grok": "agent:grok",
+         "cursor": "agent:cursor-agent", "cursor-agent": "agent:cursor-agent", "opencode": "agent:opencode",
+         "copilot": "agent:copilot"}
+
+
+def output(*command):
+    return subprocess.run(command, capture_output=True, text=True, check=False)
+
+
+def notify(text):
+    subprocess.run([OSK, "notify", text], check=False)
+
+
+def spaces():
+    """Herdr's spaces, each with its tabs and their terminals. None while Herdr is closed."""
+    try:
+        return json.loads(output("herdr-app", "ls").stdout)["spaces"]
+    except (ValueError, KeyError, TypeError, OSError):
+        return None
+
+
+def do(command, **args):
+    done = output("herdr-app", "do", command, json.dumps(args))
+    try:
+        answer = json.loads(done.stdout or "{}")
+    except ValueError:
+        answer = {}
+    error = answer.get("error") if isinstance(answer, dict) else None
+    if done.returncode or error:
+        notify(f"Herdr: {error or done.stderr.strip() or command + ' failed'}"[:300])
+        return False
+    return True
+
+
+def in_front():
+    return output(OSK, "front").stdout.strip() == "herdr-app"
+
+
+def show():
+    """Bring Herdr forward, starting it when it is closed."""
+    if output(OSK, "show", "herdr-app").returncode:
+        notify("Herdr did not open.")
+        return False
+    end = time.time() + 15
+    while spaces() is None:
+        if time.time() > end:
+            return False
+        time.sleep(0.25)
+    return True
+
+
+# -- what the tiles show -----------------------------------------------------------------
+
+def tabs_of(space):
+    """Tabs a key steps through: not the ones put away, unless that is all there is."""
+    tabs = [tab for tab in space["tabs"] if tab["terminals"]]
+    return [tab for tab in tabs if not tab.get("settled")] or tabs
+
+
+def most_urgent(tab):
+    return min(tab["terminals"], key=lambda t: URGENCY.get(t.get("status"), 9))
+
+
+def needs_you(space):
+    """The terminal in each tab that asked something or finished, most urgent first."""
+    found = [most_urgent(tab) for tab in space["tabs"] if tab["terminals"]]
+    return sorted((t for t in found if t.get("status") in ("blocked", "done")), key=lambda t: URGENCY[t["status"]])
+
+
+def item(space):
+    tabs = tabs_of(space)
+    at = next((n for n, tab in enumerate(tabs) if tab["active"]), 0)
+    urgent = min((most_urgent(tab) for tab in space["tabs"] if tab["terminals"]),
+                 key=lambda t: URGENCY.get(t.get("status"), 9))
+    shown = urgent if urgent.get("status") in ("blocked", "done") else most_urgent(tabs[at])
+    name = tabs[at]["name"] or ""
+    if name.isdigit() or name == space["name"]:
+        name = ""
+    program = shown.get("app")
+    return {"id": space["id"], "label": "Home" if space["name"] == "~" else space["name"] or "Space",
+            "detail": f"{at + 1}/{len(tabs)} {name}".strip() if len(tabs) > 1 else name,
+            "icon": ICONS.get(program, f"letter:{program}") if program else "console-line",
+            "status": urgent.get("status") or "idle", "group": space.get("machine") or "",
+            "remote": bool(space.get("machine"))}
+
+
+def watch():
+    last = None
+    while True:
+        found = spaces()
+        if found is not None:  # closed or restarting: leave the last picture
+            line = json.dumps({"items": [item(s) for s in found if tabs_of(s)],
+                               "counts": {"waiting": sum(len(needs_you(s)) for s in found)}})
+            if line != last:
+                print(line, flush=True)
+                last = line
+        # A line on standard input means "look again now"; its end means "stop".
+        if select.select([sys.stdin], [], [], 1)[0] and not sys.stdin.readline():
+            return
+
+
+# -- what the keys do --------------------------------------------------------------------
+
+def go(ident):
+    was_front = in_front()
+    if not was_front and not show():
+        return
+    space = next((s for s in spaces() or [] if s["id"] == ident), None)
+    if space is None:
+        return
+    tabs = tabs_of(space)
+    if was_front and space["active"]:
+        if len(tabs) > 1:
+            at = next((n for n, tab in enumerate(tabs) if tab["active"]), -1)
+            do("tab.select", id=tabs[(at + 1) % len(tabs)]["id"])
+    elif needs_you(space):
+        do("agent.focus", terminal=needs_you(space)[0]["terminal"])
+    else:
+        do("space.select", id=ident)
+
+
+def waiting():
+    found = [t for space in sorted(spaces() or [], key=lambda s: bool(s.get("machine"))) for t in needs_you(space)]
+    if not found:
+        notify("No Herdr agents are waiting for you.")
+    elif show():
+        do("agent.focus", terminal=min(found, key=lambda t: URGENCY[t["status"]])["terminal"])
+
+
+def tab_on_screen():
+    for space in spaces() or []:
+        for tab in space["tabs"] if space["active"] else []:
+            if tab["active"]:
+                return tab["id"]
+    return None
+
+
+def armed():
+    """Print the tab that would be closed. Fails when you are not looking at it."""
+    if not in_front():
+        show()  # show what would be closed; the next hold can close it
+        sys.exit(1)
+    tab = tab_on_screen()
+    print(tab) if tab else sys.exit(1)
+
+
+def close(tab):
+    if tab and in_front() and tab_on_screen() == tab:
+        do("tab.close", id=tab, confirmed=True)
+
+
+def main():
+    command, *args = sys.argv[1:] or ["help"]
+    if command == "watch":
+        watch()
+    elif command == "go" and len(args) == 1:
+        go(args[0])
+    elif command == "waiting":
+        waiting()
+    elif command == "show":
+        sys.exit(0 if show() else 1)
+    elif command == "new" and len(args) == 2 and args[1] in ("tab", "space"):
+        if show():
+            do(f"{args[1]}.new", argv=[args[0]])
+    elif command == "do" and args:
+        if show():
+            do(args[0], **dict(a.split("=", 1) for a in args[1:]))
+    elif command == "armed":
+        armed()
+    elif command == "close" and len(args) == 1:
+        close(args[0])
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main()

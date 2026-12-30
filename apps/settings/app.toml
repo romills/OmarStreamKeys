@@ -1,0 +1,17 @@
+# Settings: always the bottom-left key of Home.
+name = "Settings"
+
+[home]
+label = "Settings"
+icon = "cog"
+page = "Settings"
+
+[pages.Settings]
+layout = [
+  ".               VolumeUp    .    ScreenUp    DeckUp",
+  ".               Mute        Mic  .           Configure",
+  "<Home|Settings  VolumeDown  .    ScreenDown  DeckDown",
+]
+
+[keys]
+Settings = { label = "Settings", icon = "cog" }

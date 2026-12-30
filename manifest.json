@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.romills.omarstreamkeys",
+  "name": "OmarStreamKeys",
+  "version": "0.2.0",
+  "author": "romills",
+  "license": "MIT",
+  "description": "Live Stream Deck pages for Omarchy through OpenDeck. Herdr agent sessions, windows and sound are included, and any app can get live keys from a text file and a script. Tap and long-press actions, and a config page.",
+  "kinds": [
+    "service",
+    "panel"
+  ],
+  "entryPoints": {
+    "service": "Service.qml",
+    "panel": "Panel.qml"
+  }
+}

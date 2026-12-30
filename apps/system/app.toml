@@ -1,0 +1,19 @@
+# System: sound and media.
+name = "System"
+
+[home]
+label = "System"
+icon = "monitor"
+ink = "#C79BFF"
+page = "System"
+mute_badges = true               # red badges while the speaker or microphone is muted
+
+[pages.System]
+layout = [
+  ".           .         <Home|System  .     VolumeUp",
+  ".           .         .        Mic   Mute",
+  "<Home|Back  Previous  Play     Next  VolumeDown",
+]
+
+[keys]
+System = { label = "System", icon = "monitor" }
